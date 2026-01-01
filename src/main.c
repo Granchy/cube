@@ -5,6 +5,7 @@
 
 #define WINDOW_WIDTH 800
 #define WINDOW_HEIGHT 600
+#define ANGULAR_VELOCITY PI/2
 #define FPS 60
 
 typedef struct {
@@ -29,7 +30,7 @@ void drawNode(Node node) {
 
     Vector3 vert = transformCoordinates(xp, yp, node.pos.z);
     // BeginDrawing();
-    // ClearBackground(WHITE);
+    ClearBackground(WHITE);
     // DrawRectangle(vert.x, vert.y, 5,5, GREEN);
     DrawCircleV((Vector2){vert.x,vert.y},2,GREEN);
     // EndDrawing();
@@ -50,6 +51,7 @@ void connectNode(Node n1, Node n2) {
 }
 
 void drawCube(Node **cube) {
+    ClearBackground(WHITE);
     for(int i = 0; i < 2; i++) {
         for(int j = 0; j < 4; j++) {
             // drawNode(cube[i][j]);
@@ -98,18 +100,19 @@ void initCube() {
 }
 
 void rotateCubeY(Node*** cube, float angle) {
+    float dz = 2.25;
     float s = sin(angle);
     float c = cos(angle);
 
     for(int i = 0; i < 2; i++) {
         for(int j = 0; j < 4; j++) {
             float x = (*cube)[i][j].pos.x;
-            float z = (*cube)[i][j].pos.z;
+            float z = (*cube)[i][j].pos.z - dz;
 
             float xp = x*c - z*s;
             float zp = z*c + x*s;
             (*cube)[i][j].pos.x = xp;
-            (*cube)[i][j].pos.z = zp;
+            (*cube)[i][j].pos.z = zp + dz;
         }
     }
 
@@ -121,17 +124,16 @@ int main() {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Cube");
     SetTargetFPS(FPS);
 
-    Node *node = malloc(sizeof(Node));
-
-    node->pos.x = 0;
-    node->pos.y = 0;
-    node->pos.z = 1;
+    float dt = 1.0/FPS;
 
     // initSquare();
     initCube();
-    rotateCubeY(&cube,PI/2);
+    rotateCubeY(&cube,PI/4);
+
+    // float theta = 0;
 
     while (!WindowShouldClose()) {
+        rotateCubeY(&cube,dt * ANGULAR_VELOCITY);
         BeginDrawing();
         // drawNode(node);
         drawCube(cube);
